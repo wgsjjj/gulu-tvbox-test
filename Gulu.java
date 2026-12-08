@@ -1176,6 +1176,42 @@ public class Gulu extends Spider {
         }
         }   // ← 兜底块结束
 
+        // ★★★ 只保留实测能播的线路（不通的直接隐藏，不让用户点进去看到失败）
+        String[] PLAYABLE = {
+                "新咕噜4K", "极速蓝光", "咕噜4K-2", "蚂蚁", "神话", "天堂",
+                "量子", "非凡", "精品2K", "旋风VIP", "CCTV直播", "直播",
+                "地方卫视合集", "备用线路", "TOS4K"
+        };
+        // 明确排除的（接口已死或官方也播不了）
+        String[] DEAD = {
+                "咖啡", "菲乐4K", "菲乐2K", "☆奇趣☆", "☆讯飞☆", "☆酷萌☆", "鲸宝4K",
+                "☆果汁☆", "☆哔狸☆", "爱奇艺", "腾讯视频", "优酷", "芒果TV",
+                "哔哩哔哩", "电影天堂", "量子资源", "暴风资源", "非凡资源"
+        };
+        LinkedHashMap<String, List<String[]>> filtered = new LinkedHashMap<String, List<String[]>>();
+        for (Map.Entry<String, List<String[]>> e : lines.entrySet()) {
+            String nm = e.getKey();
+            String base = nm;
+            int par = base.indexOf(" (");
+            if (par > 0) base = base.substring(0, par);
+            boolean dead = false;
+            for (String d2 : DEAD) {
+                if (base.equals(d2) || base.startsWith(d2)) { dead = true; break; }
+            }
+            if (dead) continue;
+            boolean ok = false;
+            for (String p2 : PLAYABLE) {
+                if (base.equals(p2) || base.startsWith(p2)) { ok = true; break; }
+            }
+            // 直链线路一律保留（m3u8/mp4 不需要解析）
+            if (!ok) {
+                List<String[]> eps0 = e.getValue();
+                if (!eps0.isEmpty() && isDirect(eps0.get(0)[1])) ok = true;
+            }
+            if (ok) filtered.put(nm, e.getValue());
+        }
+        if (!filtered.isEmpty()) lines = filtered;
+
         StringBuilder pf = new StringBuilder(), pu = new StringBuilder();
         int li = 0;
         for (Map.Entry<String, List<String[]>> e : lines.entrySet()) {

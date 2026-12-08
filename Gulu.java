@@ -1008,6 +1008,22 @@ public class Gulu extends Spider {
         String name = fStr(m, 5);
         String intro = fStr(m, 21);
         String pic = fStr(m, 13);
+
+        // ===== 诊断信息（方便定位服务端返回了什么）=====
+        StringBuilder diag = new StringBuilder();
+        diag.append("[诊断] 原始响应 ").append(d.length).append(" 字节; 字段: ");
+        List<Integer> keys = new ArrayList<Integer>(m.keySet());
+        java.util.Collections.sort(keys);
+        for (Integer k : keys) {
+            List<Object[]> vs = m.get(k);
+            diag.append("f").append(k).append("(").append(vs == null ? 0 : vs.size()).append(") ");
+        }
+        diag.append("; f75=").append(m.get(75) == null ? "无" : (m.get(75).size() + "块"));
+        if (d.length < 1000) {
+            diag.append("; 疑似兜底数据");
+        }
+        if (intro.length() > 0) intro = intro + "\n\n" + diag.toString();
+        else intro = diag.toString();
         // 识别"版本失效"兜底
         if (fBuf(m, 4) == null
                 && (intro.contains("glgl.tv") || name.contains("glgl.tv")

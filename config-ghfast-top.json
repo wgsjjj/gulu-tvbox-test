@@ -1,17 +1,23 @@
 {
-  "spider": "https://ghfast.top/https://raw.githubusercontent.com/wgsjjj/gulu-tvbox-test/main/gulu_v4.jar;md5;07e4327d279ec700e5150ae1dfa0b080",
-  "sites": [
-    {
-      "key": "gulu",
-      "name": "咕噜咕噜-V4",
-      "type": 3,
-      "api": "csp_Gulu",
-      "searchable": 1,
-      "quickSearch": 1,
-      "filterable": 1
-    }
-  ],
-  "lives": [],
-  "parses": [],
-  "flags": []
+    "spider":  "https://ghfast.top/https://raw.githubusercontent.com/wgsjjj/gulu-tvbox-test/main/gulu_v5.jar;md5;d0c31f6f578d89e5f61ce253a8e5b35b",
+    "sites":  [
+                  {
+                      "key":  "gulu",
+                      "name":  "咕噜咕噜-V5",
+                      "type":  3,
+                      "api":  "csp_Gulu",
+                      "searchable":  1,
+                      "quickSearch":  1,
+                      "filterable":  1
+                  }
+              ],
+    "lives":  [
+
+              ],
+    "parses":  [
+
+               ],
+    "flags":  [
+
+              ]
 }

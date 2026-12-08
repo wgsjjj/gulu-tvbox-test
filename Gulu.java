@@ -128,12 +128,16 @@ public class Gulu extends Spider {
     private static final String[][] FLAG_API = {
             // disp（用户可见名字，实测验证）
             {"新咕噜4K", "新咕噜4K"},
-            {"极速蓝光", "咕噜金牌"},
+            {"极速蓝光", "橘汁TOS"},
+            {"片源LG", "橘汁TOS"},
+            {"咕噜金牌", "橘汁TOS"},
             {"咕噜4K-2", "橘汁TOS4K"},
-            {"鲸宝4K", "鲸澜解析"},
+            {"鲸宝4K", "咕噜4K总接口"},
+            {"鲸宝4K2", "鲸澜解析"},
             {"短剧2K", "旋风红果+漫剧"},
             {"菲乐4K", "咖啡4K"},
             {"菲乐2K", "咖啡VIP"},
+            {"菲乐2K2", "咖啡4K"},
             {"精品2K", "旋风金牌"},
             {"咖啡", "咖啡"},
             {"蚂蚁", "蚂蚁"},
@@ -519,7 +523,7 @@ public class Gulu extends Spider {
             c.setConnectTimeout(timeoutMs);
             c.setReadTimeout(timeoutMs);
             c.setUseCaches(false);
-            c.setInstanceFollowRedirects(true);
+            c.setInstanceFollowRedirects(true);   // ★ 跟随 302
             c.setRequestProperty("User-Agent", UA);
             int code = c.getResponseCode();
             InputStream is = code >= 400 ? c.getErrorStream() : c.getInputStream();
@@ -731,6 +735,14 @@ public class Gulu extends Spider {
     // =====================================================================
     //  JSON 工具
     // =====================================================================
+
+    /** 把单字段 bytes 包一层 protobuf{f1: bytes}，方便复用 fStr */
+    private static byte[] single(byte[] v) {
+        ByteArrayOutputStream o = newPb();
+        pBuf(o, 1, v);
+        return o.toByteArray();
+    }
+
     private static String je(String s) {
         if (s == null) return "";
         StringBuilder sb = new StringBuilder();
@@ -1186,9 +1198,34 @@ public class Gulu extends Spider {
         sb.append("\"vod_id\":\"").append(vid).append("\"");
         sb.append(",\"vod_name\":\"").append(je(name)).append("\"");
         if (pic.length() > 0) sb.append(",\"vod_pic\":\"").append(je(pic)).append("\"");
-        String area = fStr(m, 15);
+        String area = fStr(m, 28);                 // ★ 地区是 f28，f15 是横版封面
         if (area.length() > 0) sb.append(",\"vod_area\":\"").append(je(area)).append("\"");
         if (intro.length() > 0) sb.append(",\"vod_content\":\"").append(je(intro)).append("\"");
+        String remark = fStr(m, 22);
+        if (remark.length() > 0) sb.append(",\"vod_remarks\":\"").append(je(remark)).append("\"");
+        long year2 = fNum(m, 30, 0);
+        if (year2 > 0) sb.append(",\"vod_year\":\"").append(year2).append("\"");
+        // 演员 f17 用 、 连接，导演 f12 用 / 连接
+        StringBuilder actors = new StringBuilder(), dirs2 = new StringBuilder();
+        for (Object[] oo : (m.get(17) == null ? new ArrayList<Object[]>() : m.get(17))) {
+            if (((Integer) oo[0]) != 2) continue;
+            String s1 = fStr(sp(single((byte[]) oo[1])), 1);
+            if (s1.length() == 0) { try { s1 = new String((byte[]) oo[1], UTF8); } catch (Throwable t2) { continue; } }
+            if (actors.length() > 0) actors.append("、");
+            actors.append(s1);
+        }
+        for (Object[] oo : (m.get(12) == null ? new ArrayList<Object[]>() : m.get(12))) {
+            if (((Integer) oo[0]) != 2) continue;
+            String s1 = fStr(sp(single((byte[]) oo[1])), 1);
+            if (s1.length() == 0) { try { s1 = new String((byte[]) oo[1], UTF8); } catch (Throwable t2) { continue; } }
+            if (dirs2.length() > 0) dirs2.append("/");
+            dirs2.append(s1);
+        }
+        if (actors.length() > 0) sb.append(",\"vod_actor\":\"").append(je(actors.toString())).append("\"");
+        if (dirs2.length() > 0) sb.append(",\"vod_director\":\"").append(je(dirs2.toString())).append("\"");
+        // 横版封面 f15 作为背景图
+        String heng = fStr(m, 15);
+        if (heng.length() > 0) sb.append(",\"vod_pic_thumb\":\"").append(je(heng)).append("\"");
         if (li > 0) {
             sb.append(",\"vod_play_from\":\"").append(je(pf.toString())).append("\"");
             sb.append(",\"vod_play_url\":\"").append(je(pu.toString())).append("\"");

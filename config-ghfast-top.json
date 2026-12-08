@@ -1,9 +1,9 @@
 {
-    "spider":  "https://ghfast.top/https://raw.githubusercontent.com/wgsjjj/gulu-tvbox-test/main/gulu_v8.jar;md5;6f12b44ba6d7f7c36affea0f49f744c1",
+    "spider":  "https://ghfast.top/https://raw.githubusercontent.com/wgsjjj/gulu-tvbox-test/main/gulu_v10.jar;md5;09be3e262b13f9bfe6e57a6f784e1beb",
     "sites":  [
                   {
                       "key":  "gulu",
-                      "name":  "咕噜咕噜-V8",
+                      "name":  "咕噜咕噜-V10",
                       "type":  3,
                       "api":  "csp_Gulu",
                       "searchable":  1,

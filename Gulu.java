@@ -486,6 +486,8 @@ public class Gulu extends Spider {
         c.setUseCaches(false);
         c.setRequestProperty("User-Agent", UA);
         c.setRequestProperty("Content-Type", "application/x-protobuf");
+        // ★★★ 关键！666.jar 无条件加这个头，缺了详情会被挡
+        c.setRequestProperty("X-Player-Page-Protection", "1");
         if (headers != null) {
             for (Map.Entry<String, String> e : headers.entrySet()) {
                 if (e.getValue() != null) c.setRequestProperty(e.getKey(), e.getValue());
@@ -602,7 +604,7 @@ public class Gulu extends Spider {
             pNum(inner, 2, api);
             pNum(inner, 3, op);
             pBuf(inner, 4, aid);
-            pBuf(inner, 5, API_TOKEN.getBytes(UTF8));
+            pBuf(inner, 5, new byte[0]);   // ★ 必须为空！666.jar 也是空
             pBuf(inner, 6, payload == null ? new byte[0] : payload);
             pNum(inner, 7, ts);
 

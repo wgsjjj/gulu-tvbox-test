@@ -76,6 +76,8 @@ public class Gulu extends Spider {
     private static final String PROTO_VER = "1.0.0";
     private static final String HKDF_INFO = "v2-session";
     private static final String BAD_HOST = "djvod.ndcimgs";
+    // ★ 登录 token（wgsjjj 账号，op=30 登录取得，实测 op=32 用户信息 178 字节成功）
+    private static final String API_TOKEN = "51159c8dacbef30efbebe9ceddba035e20b99f0f60294f0585a851b3e6b31ac7";
     private static final String[][] VERS = {
             {"2.3.0", "230"}, {"2.4.0", "240"}, {"2.8.0", "280"}
     };
@@ -600,7 +602,7 @@ public class Gulu extends Spider {
             pNum(inner, 2, api);
             pNum(inner, 3, op);
             pBuf(inner, 4, aid);
-            pBuf(inner, 5, new byte[0]);
+            pBuf(inner, 5, API_TOKEN.getBytes(UTF8));
             pBuf(inner, 6, payload == null ? new byte[0] : payload);
             pNum(inner, 7, ts);
 
@@ -886,21 +888,30 @@ public class Gulu extends Spider {
     }
 
     public String homeVideoContent() {
-        if (!ensure()) return "{\"list\":[]}";
+        // ★ 诊断条目（id=1 是特殊标记，点进去显示 op=62 原始响应）
+        StringBuilder dbg = new StringBuilder("{\"list\":[");
+        dbg.append("{\"vod_id\":\"1\",\"vod_name\":\"🔧诊断(点我)\",");
+        dbg.append("\"vod_pic\":\"\",\"vod_remarks\":\"");
+        if (!ensure()) {
+            dbg.append("初始化失败(boot/verOk不通)\"}");
+        } else {
+            dbg.append("OK ver=").append(ver[0]).append("/").append(ver[1]);
+            dbg.append(" aid=").append(new String(aid, UTF8).substring(0, 6)).append("..\")");
+        }
+        // 再追加诊断影片 999251
+        dbg.append(",{\"vod_id\":\"999251\",\"vod_name\":\"🔧诊断影片999251\",\"vod_pic\":\"\",\"vod_remarks\":\"点我看详情\"}");
         byte[] d = call(3, 60, new byte[0]);
         if (d == null) return "{\"list\":[]}";
-        List<byte[]> items = findList(sp(d), 5);
-        StringBuilder sb = new StringBuilder("{\"list\":[");
-        int c = 0;
+        List<byte[]> items = d == null ? new ArrayList<byte[]>() : findList(sp(d), 5);
+        int c = 2;   // 已有 2 个诊断条目
         for (byte[] b : items) {
             String j = itemJson(b);
             if (j == null) continue;
-            if (c > 0) sb.append(",");
-            sb.append(j);
+            dbg.append(",").append(j);
             c++;
         }
-        sb.append("]}");
-        return sb.toString();
+        dbg.append("]}");
+        return dbg.toString();
     }
 
     public String categoryContent(String tid, String pg, boolean filter, HashMap<String, String> extend) {

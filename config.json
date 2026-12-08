@@ -1,9 +1,9 @@
 {
-    "spider":  "https://ghproxy.net/https://raw.githubusercontent.com/wgsjjj/gulu-tvbox-test/main/gulu_v5.jar;md5;d0c31f6f578d89e5f61ce253a8e5b35b",
+    "spider":  "https://ghproxy.net/https://raw.githubusercontent.com/wgsjjj/gulu-tvbox-test/main/gulu_v6.jar;md5;27dca08572179aac44fa2c1130f7017c",
     "sites":  [
                   {
                       "key":  "gulu",
-                      "name":  "咕噜咕噜-V5",
+                      "name":  "咕噜咕噜-V6",
                       "type":  3,
                       "api":  "csp_Gulu",
                       "searchable":  1,

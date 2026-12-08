@@ -1,5 +1,5 @@
 {
-  "spider": "https://raw.githubusercontent.com/wgsjjj/gulu-tvbox-test/main/gulu_v4.jar;md5;07e4327d279ec700e5150ae1dfa0b080",
+  "spider": "https://ghproxy.net/https://raw.githubusercontent.com/wgsjjj/gulu-tvbox-test/main/gulu_v4.jar;md5;07e4327d279ec700e5150ae1dfa0b080",
   "sites": [
     {
       "key": "gulu",

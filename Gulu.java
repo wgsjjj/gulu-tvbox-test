@@ -1250,13 +1250,23 @@ public class Gulu extends Spider {
             if (actors.length() > 0) actors.append("、");
             actors.append(s1);
         }
-        for (Object[] oo : (m.get(12) == null ? new ArrayList<Object[]>() : m.get(12))) {
+        for (Object[] oo : (m.get(18) == null ? new ArrayList<Object[]>() : m.get(18))) {   // ★ 导演是 f18，f12 是类型
             if (((Integer) oo[0]) != 2) continue;
             String s1 = fStr(sp(single((byte[]) oo[1])), 1);
             if (s1.length() == 0) { try { s1 = new String((byte[]) oo[1], UTF8); } catch (Throwable t2) { continue; } }
             if (dirs2.length() > 0) dirs2.append("/");
             dirs2.append(s1);
         }
+        // 类型标签 f12 用 / 连接
+        StringBuilder tags2 = new StringBuilder();
+        for (Object[] oo : (m.get(12) == null ? new ArrayList<Object[]>() : m.get(12))) {
+            if (((Integer) oo[0]) != 2) continue;
+            String s1 = fStr(sp(single((byte[]) oo[1])), 1);
+            if (s1.length() == 0) { try { s1 = new String((byte[]) oo[1], UTF8); } catch (Throwable t2) { continue; } }
+            if (tags2.length() > 0) tags2.append("/");
+            tags2.append(s1);
+        }
+        if (tags2.length() > 0) sb.append(",\"type_name\":\"").append(je(tags2.toString())).append("\"");
         if (actors.length() > 0) sb.append(",\"vod_actor\":\"").append(je(actors.toString())).append("\"");
         if (dirs2.length() > 0) sb.append(",\"vod_director\":\"").append(je(dirs2.toString())).append("\"");
         // 横版封面 f15 作为背景图

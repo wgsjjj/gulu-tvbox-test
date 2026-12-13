@@ -110,17 +110,40 @@ public class Gulu extends Spider {
             {39, "橘汁TOS", "http://glgl.hzhcbkj.cn/tos.php?url="},
     };
 
-    // ================= 线路 code → LINE_NAMES 显示名 =================
+    // ================= 线路 code → 兜底显示名 =================
+    // ★ 以 app 端为准：真正显示名来自 boot f4.f4 的 disp（运行时），本表只做
+    //    boot 表里查不到时的兜底。命名严格对齐 app（如 tocyyds 显示「自建4K」，
+    //    不再叫 TOS4K / 新咕噜4K）。
     private static final String[][] LINE_NAMES = {
-            {"newxfyun", "咕噜4K"}, {"xfyun", "咕噜4K二线"}, {"CO4K", "咖啡4K超清"},
-            {"rose", "玫瑰4K"}, {"jplink", "金牌极速"}, {"NBY", "蚂蚁资源"},
-            {"qsvip", "旋风VIP"}, {"qingshan", "青山资源"}, {"pylg", "片源LG"},
-            {"covip", "咖啡VIP"}, {"dyttm3u8", "电影天堂"}, {"lzm3u8", "量子资源"},
-            {"bfzym3u8", "暴风资源"}, {"ffm3u8", "非凡资源"}, {"qq", "腾讯视频"},
-            {"qiyi", "爱奇艺"}, {"youku", "优酷"}, {"mgtv", "芒果TV"},
-            {"bilibili", "哔哩哔哩"}, {"cctv", "CCTV直播"}, {"zhibo", "直播"},
-            {"zhibo2", "地方卫视合集"}, {"beiyong", "备用线路"},
-            {"tocyyds", "TOS4K"}, {"JD4K", "鲸宝4K"}, {"zydj", "旋风红果"},
+            {"tocyyds", "自建4K"}, {"newxfyun", "新咕噜4K"}, {"xfyun", "咕噜4K二线"},
+            {"pylg", "自建蓝光"}, {"qsvip", "神话蓝光"}, {"tmdb", "寓言蓝光"},
+            {"NBY", "蚂蚁蓝光"}, {"vod_1080", "NN蓝光"}, {"zy1080_01", "OO蓝光"},
+            {"JD4K", "JD4K"}, {"zijianm3u8", "VIP短剧"}, {"duanju", "VIP短剧"},
+            {"hgdj", "独家短剧"}, {"PAN1", "NS蓝光"}, {"qiyi", "☆奇趣☆"},
+            {"qq", "☆讯飞☆"}, {"mgtv", "☆果汁☆"}, {"youku", "☆酷萌☆"},
+            {"bilibili", "☆哔狸☆"}, {"bfzym3u8", "暴风"}, {"lzm3u8", "量子"},
+            {"ffm3u8", "非凡"}, {"cctv", "CCTV直播"}, {"zhibo", "直播"},
+            {"CO4K", "咖啡4K超清"}, {"rose", "玫瑰4K"}, {"covip", "咖啡VIP"},
+    };
+
+    // ================= 线路 code → 解析器 id 静态兜底 =================
+    // ★ boot f4.f8 就是官方给每条线路指定的 parser id（实测完全对应 f7 的 id），
+    //    运行时优先用它；本表只在 boot 表缺失时兜底（如 zijianm3u8 / PAN1）。
+    private static final String[][] FLAG_PID = {
+            {"tocyyds", "2"}, {"newxfyun", "4"}, {"xfyun", "4"}, {"pylg", "1"},
+            {"qsvip", "7"}, {"tmdb", "8"}, {"NBY", "19"}, {"vod_1080", "10"},
+            {"zy1080_01", "11"}, {"JD4K", "13"}, {"zijianm3u8", "5"},
+            {"duanju", "5"}, {"hgdj", "6"}, {"PAN1", "9"}, {"qiyi", "18"},
+            {"qq", "14"}, {"mgtv", "16"}, {"youku", "15"}, {"bilibili", "17"},
+            {"bfzym3u8", "12"}, {"lzm3u8", "33"}, {"ffm3u8", "35"}, {"cctv", "20"},
+            {"zhibo", "20"},
+            // 显示名 → pid（用户点播放时 flag 传的是 disp 时用）
+            {"自建4K", "2"}, {"自建蓝光", "1"}, {"神话蓝光", "7"}, {"寓言蓝光", "8"},
+            {"蚂蚁蓝光", "19"}, {"小蚂蚁", "19"}, {"NN蓝光", "10"}, {"OO蓝光", "11"},
+            {"NS蓝光", "9"}, {"VIP短剧", "5"}, {"独家短剧", "6"}, {"暴风", "12"},
+            {"☆奇趣☆", "18"}, {"☆讯飞☆", "14"}, {"☆果汁☆", "16"},
+            {"☆酷萌☆", "15"}, {"☆哔狸☆", "17"}, {"IQY", "18"}, {"BF", "12"},
+            {"CCTV直播", "20"}, {"直播", "20"}, {"JD4K", "13"},
     };
 
     // ================= 显示名/线路名 → 解析器名（含 disp 直连） =================
@@ -201,6 +224,9 @@ public class Gulu extends Spider {
     private final Map<String, String> apiUrls = new LinkedHashMap<String, String>();   // 解析器名 → URL
     private final Map<String, Integer> apiIds = new LinkedHashMap<String, Integer>();   // 解析器名 → ID
     private final Map<String, String> lineDisp = new LinkedHashMap<String, String>();   // 线路code → disp
+    private final Map<String, Integer> linePid = new LinkedHashMap<String, Integer>();  // 线路code → parser id
+    private final Map<String, String> playFlag = new LinkedHashMap<String, String>();   // playUrl → 线路code
+    private final Map<String, String> codeByName = new LinkedHashMap<String, String>(); // 显示名 → 线路code
 
     // =====================================================================
     //  protobuf
@@ -319,6 +345,46 @@ public class Gulu extends Spider {
         if (l == null) return dflt;
         for (Object[] o : l) if (((Integer) o[0]) == 0) return (Long) o[1];
         return dflt;
+    }
+
+    /**
+     * 读「数字字段」，兼容两种 wire type：
+     *  - varint（wire 0）：直接取值
+     *  - length-delimited（wire 2）：boot f4.f8 的 parser id 就是这个形式，
+     *    内容是 1~2 字节的二进制 varint（实测 自建4K=f8:\x02 → 2、NET f8:\x0a → 10）
+     */
+    private static long fNumLoose(Map<Integer, List<Object[]>> m, int f, long dflt) {
+        List<Object[]> l = m.get(f);
+        if (l == null) return dflt;
+        for (Object[] o : l) {
+            if (((Integer) o[0]) == 0) return (Long) o[1];
+        }
+        for (Object[] o : l) {
+            if (((Integer) o[0]) != 2) continue;
+            byte[] b = (byte[]) o[1];
+            if (b.length == 0 || b.length > 4) continue;
+            long v = 0;
+            int sh = 0;
+            boolean ok = true;
+            for (byte x : b) {
+                v |= (long) (x & 0x7F) << sh;
+                sh += 7;
+                if ((x & 0x80) == 0) {
+                    ok = true;
+                    break;
+                }
+            }
+            if (ok && v >= 0 && v < 100000) return v;
+        }
+        return dflt;
+    }
+
+    /** 读「字符串字段」，兼容 wire 0 的数字被当成字符串（部分服务端会这样省字节） */
+    private static String fStrLoose(Map<Integer, List<Object[]>> m, int f) {
+        String s = fStr(m, f);
+        if (s.length() > 0) return s;
+        long v = fNum(m, f, -1);
+        return v >= 0 ? String.valueOf(v) : "";
     }
 
     private static byte[] fBuf(Map<Integer, List<Object[]>> m, int f) {
@@ -652,21 +718,41 @@ public class Gulu extends Spider {
         for (Object[] o : bd.get(7) == null ? new ArrayList<Object[]>() : bd.get(7)) {
             if (((Integer) o[0]) != 2) continue;
             Map<Integer, List<Object[]>> pm = sp((byte[]) o[1]);
-            long id = fNum(pm, 1, -1);
+            long id = fNumLoose(pm, 1, -1);
             String nm = fStr(pm, 2);
             String url = fStr(pm, 3);
+            if (nm.length() == 0) nm = fStrLoose(pm, 2);
+            if (url.length() == 0) url = fStrLoose(pm, 3);
             if (nm.length() > 0 && url.length() > 0) {
                 apiUrls.put(nm, url);
                 if (id >= 0) apiIds.put(nm, (int) id);
             }
         }
-        // f4 = 线路表（code → disp）
+        // f4 = 线路表（f3=code  f4=disp  f8=parser id）
         for (Object[] o : bd.get(4) == null ? new ArrayList<Object[]>() : bd.get(4)) {
             if (((Integer) o[0]) != 2) continue;
             Map<Integer, List<Object[]>> lm = sp((byte[]) o[1]);
-            String code = fStr(lm, 3);
-            String disp = fStr(lm, 4);
-            if (code.length() > 0 && disp.length() > 0) lineDisp.put(code, disp);
+            String code = fStr(lm, 3);          // ★ code 在 f3
+            String disp = fStr(lm, 4);          // ★ 用户可见线路名
+            long pid = fNumLoose(lm, 8, -1);    // ★ f8 = 官方 parser id（bytes 编码，必须 loose 读）
+            if (code.length() == 0) code = fStr(lm, 2);
+            if (disp.length() == 0) disp = fStr(lm, 2);
+            if (code.length() == 0) code = fStrLoose(lm, 3);
+            if (code.length() > 0 && disp.length() > 0) {
+                lineDisp.put(code, disp);
+                // 兜底：boot 表里没有 f8 时，用硬编码 FLAG_PID
+                if (pid < 0) {
+                    String ps = mapOf(FLAG_PID, code);
+                    if (ps != null) {
+                        try {
+                            pid = Long.parseLong(ps);
+                        } catch (Throwable t) {
+                            pid = -1;
+                        }
+                    }
+                }
+                if (pid >= 0) linePid.put(code, (int) pid);
+            }
         }
     }
 
@@ -1057,6 +1143,8 @@ public class Gulu extends Spider {
         }
 
         LinkedHashMap<String, List<String[]>> lines = new LinkedHashMap<String, List<String[]>>();
+        codeByName.clear();
+        playFlag.clear();
 
         // ★ 精确结构：f75 = 线路块，f75.f1 = 线路名，f75.f2[] = 剧集(f1=序号 f3=playUrl f4=集名)
         List<Object[]> f75list = m.get(75);
@@ -1086,7 +1174,7 @@ public class Gulu extends Spider {
                     }
                 }
                 if (eps.isEmpty()) continue;
-                // 线路名映射：boot 的 disp 优先
+                // ★ 线路名：disp（boot f4.f4）→ 兜底表 → code 原文
                 String disp = lineDisp.get(lname);
                 String show = (disp != null && disp.length() > 0) ? disp : mapOf(LINE_NAMES, lname);
                 if (show == null || show.length() == 0) show = lname;
@@ -1098,6 +1186,13 @@ public class Gulu extends Spider {
                     dup++;
                 }
                 lines.put(key2, eps);
+                // ★ 记录「显示名 → 线路 code」和「playUrl → code」，播放时反查 parser id
+                codeByName.put(key2, lname);
+                for (String[] ep : eps) {
+                    if (ep[1] != null && ep[1].length() > 0 && !playFlag.containsKey(ep[1])) {
+                        playFlag.put(ep[1], lname);
+                    }
+                }
             }
         }
 
@@ -1173,44 +1268,20 @@ public class Gulu extends Spider {
                 dup++;
             }
             lines.put(key2, eps);
+            codeByName.put(key2, lineCode == null ? "" : lineCode);
+            for (String[] ep : eps) {
+                if (ep[1] != null && ep[1].length() > 0 && !playFlag.containsKey(ep[1])) {
+                    playFlag.put(ep[1], lineCode == null ? "" : lineCode);
+                }
+            }
         }
         }   // ← 兜底块结束
 
-        // ★★★ 只保留实测能播的线路（不通的直接隐藏，不让用户点进去看到失败）
-        String[] PLAYABLE = {
-                "新咕噜4K", "极速蓝光", "咕噜4K-2", "蚂蚁", "神话", "天堂",
-                "量子", "非凡", "精品2K", "旋风VIP", "CCTV直播", "直播",
-                "地方卫视合集", "备用线路", "TOS4K"
-        };
-        // 明确排除的（接口已死或官方也播不了）
-        String[] DEAD = {
-                "咖啡", "菲乐4K", "菲乐2K", "☆奇趣☆", "☆讯飞☆", "☆酷萌☆", "鲸宝4K",
-                "☆果汁☆", "☆哔狸☆", "爱奇艺", "腾讯视频", "优酷", "芒果TV",
-                "哔哩哔哩", "电影天堂", "量子资源", "暴风资源", "非凡资源"
-        };
-        LinkedHashMap<String, List<String[]>> filtered = new LinkedHashMap<String, List<String[]>>();
-        for (Map.Entry<String, List<String[]>> e : lines.entrySet()) {
-            String nm = e.getKey();
-            String base = nm;
-            int par = base.indexOf(" (");
-            if (par > 0) base = base.substring(0, par);
-            boolean dead = false;
-            for (String d2 : DEAD) {
-                if (base.equals(d2) || base.startsWith(d2)) { dead = true; break; }
-            }
-            if (dead) continue;
-            boolean ok = false;
-            for (String p2 : PLAYABLE) {
-                if (base.equals(p2) || base.startsWith(p2)) { ok = true; break; }
-            }
-            // 直链线路一律保留（m3u8/mp4 不需要解析）
-            if (!ok) {
-                List<String[]> eps0 = e.getValue();
-                if (!eps0.isEmpty() && isDirect(eps0.get(0)[1])) ok = true;
-            }
-            if (ok) filtered.put(nm, e.getValue());
-        }
-        if (!filtered.isEmpty()) lines = filtered;
+        // ★ 不做线路裁剪：app 端有多少条线路就出多少条，名称一律用 boot 的 disp。
+        //   旧版这里的 DEAD/PLAYABLE 白名单会误杀（disp「☆奇趣☆」在 DEAD 里，
+        //   「自建4K/自建蓝光/神话蓝光」不在白名单里，且 playUrl 是非 http 令牌
+        //   导致 isDirect=false），结果 10 条线路只剩 3 条，已全部移除。
+        //   播放失败由 playerContent 的解析器兜底链处理，不在列表阶段隐藏线路。
 
         StringBuilder pf = new StringBuilder(), pu = new StringBuilder();
         int li = 0;
@@ -1292,23 +1363,71 @@ public class Gulu extends Spider {
         int sp2 = f.indexOf(" (");
         if (sp2 > 0) f = f.substring(0, sp2).trim();
 
-        List<String> tryNames = new ArrayList<String>();
-        // ① flag 直查（disp 或 LINE_NAMES 值）
-        String n1 = mapOf(FLAG_API, f);
-        if (n1 != null) tryNames.add(n1);
-        // ② 前缀规则
-        String pfx = prefixOf(u);
-        if (pfx != null) {
-            String n2 = mapOf(CIPHER_API, pfx);
-            if (n2 != null && !tryNames.contains(n2)) tryNames.add(n2);
-        }
-        // ③ 兜底：实测能播的优先
-        for (String alt : new String[]{"新咕噜4K", "蚂蚁", "旋风金牌", "咕噜金牌", "熊出没",
-                "橘汁TOS4K", "咕噜4K总接口", "咖啡4K", "咖啡", "咕噜4K"}) {
-            if (!tryNames.contains(alt)) tryNames.add(alt);
+        // ★ ① 反查线路 code：flag(disp) → code，其次 playUrl → code
+        String lineCode = codeByName.get(f);
+        if (lineCode == null) lineCode = playFlag.get(u);
+        if (lineCode == null) {
+            // flag 可能就是 code 本身（兼容 666.jar 风格）
+            if (lineDisp.containsKey(f)) lineCode = f;
         }
 
-        // ① 第三方接口 GET
+        // ★ ② 官方 parser id：boot f8 → 静态表 → flag 名 → playUrl 前缀
+        int officialPid = -1;
+        if (lineCode != null) {
+            Integer p = linePid.get(lineCode);
+            if (p != null) officialPid = p;
+            if (officialPid < 0) {
+                String ps = mapOf(FLAG_PID, lineCode);
+                if (ps != null) {
+                    try {
+                        officialPid = Integer.parseInt(ps);
+                    } catch (Throwable t) {
+                    }
+                }
+            }
+        }
+        if (officialPid < 0) {
+            String ps = mapOf(FLAG_PID, f);
+            if (ps != null) {
+                try {
+                    officialPid = Integer.parseInt(ps);
+                } catch (Throwable t) {
+                }
+            }
+        }
+        if (officialPid < 0) {
+            String pfx0 = prefixOf(u);
+            if (pfx0 != null) {
+                String ps = mapOf(FLAG_PID, pfx0.substring(0, pfx0.length() - 1));
+                if (ps != null) {
+                    try {
+                        officialPid = Integer.parseInt(ps);
+                    } catch (Throwable t) {
+                    }
+                }
+            }
+        }
+
+        // ★ ③ 首选：官方 op69 parse_play（pid 精确对应，实测 10/10 线路可用）
+        if (officialPid >= 0) {
+            String got = parseByOp69(officialPid, u);
+            if (got.length() > 0) return direct(got);
+        }
+
+        List<String> tryNames = new ArrayList<String>();
+        // flag 直查（disp 或 LINE_NAMES 值）
+        String n1 = mapOf(FLAG_API, f);
+        if (n1 != null) tryNames.add(n1);
+        // 解析器名表兜底（老路径）
+        for (Object[] p : PARSERS) {
+            String nm = (String) p[1];
+            if (!tryNames.contains(nm)) tryNames.add(nm);
+        }
+        for (String nm : apiUrls.keySet()) {
+            if (!tryNames.contains(nm)) tryNames.add(nm);
+        }
+
+        // ④ 第三方接口 GET
         for (String nm : tryNames) {
             String base = parserUrl(nm);
             if (base == null || base.length() == 0) continue;
@@ -1317,26 +1436,65 @@ public class Gulu extends Spider {
                 String url = pickUrl(body);
                 if (url.length() > 0) return direct(url);
                 try {
-                    Thread.sleep(400);
+                    Thread.sleep(300);
                 } catch (Throwable t) {
                 }
             }
         }
 
-        // ② 回退 op=69
-        for (String nm : tryNames) {
-            int pid = parserId(nm);
-            ByteArrayOutputStream p = newPb();
-            pNum(p, 1, pid);
-            pStr(p, 2, u);
-            byte[] d = call(3, 69, p.toByteArray());
-            if (d == null || d.length <= 4) continue;
-            String url = fStr(sp(d), 2);
-            if (url.length() > 0 && url.startsWith("http") && !url.contains(BAD_HOST)) {
-                return direct(url);
-            }
+        // ⑤ 回退：遍历全部解析器 op69（老线路 flag 不带 pid 时）
+        for (Integer pid : allPids()) {
+            if (pid == officialPid) continue;
+            String got = parseByOp69(pid, u);
+            if (got.length() > 0) return direct(got);
         }
         return emptyPlay();
+    }
+
+    /** op69 parse_play：pid + playUrl → 真实播放地址（字段2，兼容任意 bytes 里的 http） */
+    private String parseByOp69(int pid, String playUrl) {
+        ByteArrayOutputStream p = newPb();
+        pNum(p, 1, pid);
+        pStr(p, 2, playUrl);
+        byte[] d = call(3, 69, p.toByteArray());
+        if (d == null || d.length <= 4) return "";
+        Map<Integer, List<Object[]>> m = sp(d);
+        String url = fStr(m, 2);
+        if (url.startsWith("http") && !url.contains(BAD_HOST)) return url;
+        for (Integer k : m.keySet()) {
+            for (Object[] o : m.get(k)) {
+                if (((Integer) o[0]) != 2) continue;
+                byte[] v = (byte[]) o[1];
+                int i = v.length > 0 ? indexOfHttp(v) : -1;
+                if (i < 0) continue;
+                String cand = new String(v, i, v.length - i, UTF8);
+                int z = cand.indexOf('\u0000');
+                if (z > 0) cand = cand.substring(0, z);
+                cand = cand.trim();
+                if (cand.startsWith("http") && !cand.contains(BAD_HOST)) return cand;
+            }
+        }
+        return "";
+    }
+
+    private static int indexOfHttp(byte[] v) {
+        for (int i = 0; i + 4 <= v.length; i++) {
+            if (v[i] == 'h' && v[i + 1] == 't' && v[i + 2] == 't' && v[i + 3] == 'p') return i;
+        }
+        return -1;
+    }
+
+    /** 收集全部解析器 id（boot 动态表 + 硬编码表），去重 */
+    private List<Integer> allPids() {
+        List<Integer> out = new ArrayList<Integer>();
+        for (Integer p : apiIds.values()) {
+            if (!out.contains(p)) out.add(p);
+        }
+        for (Object[] p : PARSERS) {
+            Integer id = (Integer) p[0];
+            if (!out.contains(id)) out.add(id);
+        }
+        return out;
     }
 
     private static String prefixOf(String s) {
